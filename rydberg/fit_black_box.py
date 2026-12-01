@@ -141,3 +141,69 @@ def plot_wavelength_comparison(theo_wl, exp_wl, exp_err=None, labels=None, font_
     plt.show()
 
     return None
+
+def plot_wavelength_comparison(theo_wl, exp_wl, exp_err=None, labels=None, font_size=14,
+                               xlabel="Wavelength λ (nm)",
+                               title="Theoretical vs. Experimental Spectral Lines",
+                               filename="wavelength_comparison.png",
+                               legend_position="upper right", xlim=None):
+    """
+    Plots theoretical wavelengths as small dots on a top horizontal track and
+    experimental wavelength uncertainty ranges (without center dots) on a bottom track.
+    """
+    plt.rcParams.update({'font.size': font_size})
+    fig, ax = plt.subplots(figsize=(10, 4))
+
+    # Y-positions for the two horizontal tracks
+    y_theo = 1.0
+    y_exp = 0.0
+
+    # Draw the two horizontal reference lines/tracks
+    ax.axhline(y=y_theo, color="gray", linestyle="-", linewidth=1.2, alpha=0.6, zorder=1)
+    ax.axhline(y=y_exp, color="gray", linestyle="-", linewidth=1.2, alpha=0.6, zorder=1)
+
+    # Vertical faint dotted lines from theoretical dots down to experimental track
+    ax.vlines(theo_wl, ymin=y_exp, ymax=y_theo, color="red", linestyle=":", alpha=0.35, zorder=1)
+
+    # Top track: Theoretical wavelengths (smaller dots)
+    ax.plot(theo_wl, np.full_like(theo_wl, y_theo, dtype=float),
+            marker="o", markersize=4, linestyle="None", color="red",
+            label="Theoretical", zorder=3)
+
+    # Bottom track: Experimental wavelengths (horizontal xerr bars only, no center dot)
+    ax.errorbar(exp_wl, np.full_like(exp_wl, y_exp, dtype=float),
+                xerr=exp_err, fmt="none", capsize=5, capthick=1.5,
+                elinewidth=1.5, ecolor="blue", label="Experimental", zorder=3)
+
+    # Optional: annotate each theoretical point with its wavelength or line name
+    if labels is not None:
+        for wl, lbl in zip(theo_wl, labels):
+            ax.annotate(lbl, xy=(wl, y_theo), xytext=(0, 12),
+                        textcoords="offset points", ha="center",
+                        fontsize=font_size - 3, color="darkred")
+
+    # Format y-axis to display the two track names cleanly
+    ax.set_yticks([y_exp, y_theo])
+    ax.set_yticklabels(["Experimental", "Theoretical"])
+    ax.set_ylim(-0.6, 1.7 if labels is not None else 1.5)
+
+    # Clean up top/right/left spines
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.spines['left'].set_visible(False)
+    ax.tick_params(axis='y', length=0)
+
+    ax.grid(True, axis='x', linestyle='--', alpha=0.6)
+    ax.set_xlabel(xlabel)
+    ax.set_title(title)
+
+    if xlim is not None:
+        ax.set_xlim(xlim)
+
+    ax.legend(loc=legend_position, frameon=True)
+
+    fig.tight_layout()
+    fig.savefig(filename, dpi=300)
+    plt.show()
+
+    return None
