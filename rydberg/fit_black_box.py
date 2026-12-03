@@ -41,7 +41,7 @@ def plot_fit(my_func, xdata, ydata, xerror=None, yerror=None, init_guess=None, f
 
     m, b = popt[0], popt[1]
     dm, db = puncert[0], puncert[1]
-    fit_label = f"Fit: y = mx + b\n$\chi^2$ = {chi_sq:.2f}\nm = {m:.2f} ± {dm:.2g}\nb = {b:.3f} ± {db:.2g}"
+    fit_label = f"Fit: y = mx + b\n$\chi^2$ = {chi_sq:.2f}\nm = {m:.1f} ± {dm:.2g}\nb = {b:.3f} ± {db:.3f}"
     
     fig, (ax1,ax2) = plt.subplots(2, 1, gridspec_kw={'height_ratios': [2, 1]})
     
